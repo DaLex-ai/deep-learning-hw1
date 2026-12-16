@@ -72,8 +72,8 @@ def masked_mean_pooling(
             f"Expected (B, L, D) and (B, L), got {tuple(hidden_states.shape)} "
             f"and {tuple(attention_mask.shape)}"
         )
-    mask = attention_mask.to(dtype=torch.bool).unsqueeze(-1)
-    token_sum = hidden_states.masked_fill(~mask, 0).sum(dim=1)
+    mask = attention_mask.unsqueeze(-1).to(dtype=hidden_states.dtype)
+    token_sum = (hidden_states * mask).sum(dim=1)
     return token_sum / mask.sum(dim=1).clamp_min(1)
 
 
